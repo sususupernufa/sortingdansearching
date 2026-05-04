@@ -1,0 +1,134 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Selection Sort Visualizer</title>
+    <style>
+        body { font-family: 'Segoe UI', sans-serif; text-align: center; background: #0f172a; color: #f8fafc; padding: 20px; }
+        .controls { margin-bottom: 30px; background: #1e293b; padding: 20px; border-radius: 12px; display: inline-block; box-shadow: 0 4px 15px rgba(0,0,0,0.3); }
+        input { padding: 10px; width: 250px; border-radius: 6px; border: 1px solid #334155; background: #0f172a; color: white; margin-right: 10px; }
+        button { padding: 10px 20px; cursor: pointer; border-radius: 6px; border: none; background: #3b82f6; color: white; font-weight: bold; transition: 0.3s; }
+        button:hover { background: #2563eb; }
+        button:disabled { background: #475569; cursor: not-allowed; }
+        
+        .bar-container { display: flex; align-items: flex-end; justify-content: center; height: 250px; gap: 8px; margin-top: 20px; padding-bottom: 10px; }
+        .bar { width: 45px; background: #64748b; transition: 0.4s; position: relative; border-radius: 4px; }
+        .bar span { position: absolute; top: -30px; left: 50%; transform: translateX(-50%); font-size: 14px; }
+        .status { margin-top: 20px; font-size: 1.1rem; color: #94a3b8; height: 30px; }
+        .legend { margin-top: 10px; font-size: 0.9rem; }
+    </style>
+</head>
+<body>
+
+    <h2>Selection Sort Visualizer</h2>
+    
+    <div class="controls">
+        <input type="text" id="inputData" placeholder="Contoh: 60, 20, 10, 40, 30">
+        <button id="btnStart" onclick="startSelectionSort()">Mulai Selection Sort</button>
+        <div class="legend">
+            <span style="color: #ef4444">■</span> Membandingkan | 
+            <span style="color: #eab308">■</span> Terkecil Sementara | 
+            <span style="color: #22c55e">■</span> Sudah Urut
+        </div>
+    </div>
+
+    <div class="status" id="statusText">Masukkan angka dan klik tombol</div>
+    <div class="bar-container" id="container"></div>
+
+    <script>
+        let data = [];
+        const container = document.getElementById('container');
+        const statusText = document.getElementById('statusText');
+        const btn = document.getElementById('btnStart');
+
+        
+    // Ganti fungsi render lama dengan yang ini
+function render(currentIndex = -1, minIndex = -1, sortedCount = 0) {
+    container.innerHTML = '';
+    // Hapus height calculation (karena tidak pakai batang)
+
+    data.forEach((val, i) => {
+        const box = document.createElement('div');
+        // Styling Kotak Angka
+        box.style.cssText = `
+            display: inline-block;
+            padding: 15px 20px;
+            margin: 5px;
+            border: 2px solid #334155;
+            border-radius: 8px;
+            transition: all 0.4s ease;
+            font-size: 22px;
+            font-weight: bold;
+            min-width: 40px;
+            text-align: center;
+        `;
+
+        // Logika Warna dan Efek
+        if (i < sortedCount) {
+            box.style.background = '#22c55e'; // Hijau: Sudah urut
+            box.style.borderColor = '#16a34a';
+        } else if (i === minIndex) {
+            box.style.background = '#eab308'; // Kuning: Terkecil ditemukan
+            box.style.borderColor = '#ca8a04';
+            box.style.transform = 'scale(1.2) translateY(-10px)'; // Membesar dan naik sedikit
+            box.style.boxShadow = '0 5px 15px rgba(234, 179, 8, 0.4)';
+        } else if (i === currentIndex) {
+            box.style.background = '#ef4444'; // Merah: Sedang dicek
+            box.style.borderColor = '#dc2626';
+        } else {
+            box.style.background = '#1e293b'; // Warna dasar
+        }
+
+        box.innerText = val;
+        container.appendChild(box);
+    });
+}
+        
+
+        const sleep = (ms) => new Promise(res => setTimeout(res, ms));
+
+        async function startSelectionSort() {
+            const input = document.getElementById('inputData').value;
+            data = input.split(',').map(num => parseInt(num.trim())).filter(num => !isNaN(num));
+
+            if (data.length < 2) {
+                statusText.innerText = "Masukkan minimal 2 angka!";
+                return;
+            }
+
+            btn.disabled = true;
+            let n = data.length;
+
+            for (let i = 0; i < n; i++) {
+                let minIdx = i;
+                statusText.innerText = `Mencari angka terkecil mulai dari indeks ${i}`;
+                render(-1, minIdx, i);
+                await sleep(800);
+
+                for (let j = i + 1; j < n; j++) {
+                    statusText.innerText = `Membandingkan ${data[minIdx]} dengan ${data[j]}`;
+                    render(j, minIdx, i);
+                    await sleep(600);
+
+                    if (data[j] < data[minIdx]) {
+                        minIdx = j;
+                        statusText.innerText = `Angka terkecil baru ditemukan: ${data[minIdx]}`;
+                        render(-1, minIdx, i);
+                        await sleep(800);
+                    }
+                }
+
+                if (minIdx !== i) {
+                    statusText.innerText = `Menukar ${data[i]} dengan ${data[minIdx]}`;
+                    [data[i], data[minIdx]] = [data[minIdx], data[i]];
+                    render(-1, i, i); 
+                    await sleep(800);
+                }
+            }
+
+            render(-1, -1, n);
+            statusText.innerText = "Selesai! Selection Sort berhasil.";
+            btn.disabled = false;
+        }
+    </script>
+</body>
+</html>

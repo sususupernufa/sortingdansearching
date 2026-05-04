@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <title>Visual Sort & Search</title>
+    <style>
+        body { font-family: 'Segoe UI', sans-serif; background-color: #1a1a1a; color: white; display: flex; justify-content: center; padding: 40px; }
+        .container { width: 100%; max-width: 800px; text-align: center; }
+        
+        h1 { color: #00ffcc; margin-bottom: 20px; }
+        .input-box { background: #333; padding: 20px; border-radius: 15px; margin-bottom: 20px; border: 1px solid #444; }
+        input { padding: 12px; border-radius: 8px; border: none; width: 60%; font-size: 16px; margin: 10px; }
+        
+        button { 
+            padding: 12px 25px; border-radius: 8px; border: none; cursor: pointer; 
+            font-weight: bold; background: #00ffcc; color: #1a1a1a; transition: 0.3s;
+        }
+        button:disabled { background: #555; cursor: not-allowed; opacity: 0.6; }
+
+        /* Visualisasi Kotak */
+        #visualArray { display: flex; gap: 10px; justify-content: center; margin: 30px 0; min-height: 80px; flex-wrap: wrap; }
+        .box {
+            width: 55px; height: 55px; background: #444; border: 2px solid #00ffcc;
+            display: flex; align-items: center; justify-content: center;
+            border-radius: 10px; font-size: 1.3em; font-weight: bold;
+            transition: all 0.4s ease; position: relative;
+        }
+        
+        /* Warna-warna status */
+        .active-compare { background: #ff4757 !important; border-color: white; transform: scale(1.1); z-index: 2; } 
+        .sorted-box { background: #2ed573; border-color: white; } 
+        .binary-mid { background: #eccc68 !important; color: #333; border-color: white; transform: scale(1.2); }
+        .discarded { opacity: 0.2; transform: scale(0.8); }
+
+        #statusText { color: #00ffcc; font-style: italic; min-height: 30px; margin-bottom: 10px; font-size: 1.1em; }
+
+        #areaBinarySearch {
+            display: none; border-top: 2px dashed #444; padding-top: 30px;
+            animation: fadeIn 0.8s ease;
+        }
+        
+        @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <h1>Interactive Bubble Sort</h1>
+    <div class="input-box">
+        <input type="text" id="inputAngka" placeholder="Input angka: 45, 7, 66, 8, 67, 90">
+        <button id="btnSort" onclick="jalankanProsesSort()">Urutkan Sekarang!</button>
+        <p id="statusText">Masukkan angka lalu klik Urutkan</p>
+    </div>
+
+    <div id="visualArray"></div>
+
+    <div id="areaBinarySearch">
+        <h1>Interactive Binary Search</h1>
+        <p>Data sudah rapi! Sekarang masukkan angka yang dicari:</p>
+        <div class="input-box">
+            <input type="number" id="inputCari" placeholder="Cari angka...">
+            <button id="btnSearch" onclick="jalankanBinarySearch()">Cari Visual!</button>
+        </div>
+        <p id="statusSearch" style="color: #eccc68; font-weight: bold;"></p>
+    </div>
+</div>
+
+<script>
+    let arr = [];
+    const sleep = (ms) => new Promise(resolve => setTimeout(resolve, ms));
+
+    // --- PROSES BUBBLE SORT ---
+    async function jalankanProsesSort() {
+        const inputVal = document.getElementById('inputAngka').value;
+        if (!inputVal.trim()) return alert("Isi angkanya dulu!");
+
+        arr = inputVal.split(',').map(n => parseInt(n.trim())).filter(n => !isNaN(n));
+        const btn = document.getElementById('btnSort');
+        const status = document.getElementById('statusText');
+        
+        btn.disabled = true;
+        renderBoxes();
+        await sleep(500);
+
+        let n = arr.length;
+        for (let i = 0; i < n; i++) {
+            for (let j = 0; j < n - i - 1; j++) {
+                renderBoxes(j, j + 1); // Highlight yang dibanding
+                status.innerText = `Membandingkan ${arr[j]} dan ${arr[j+1]}`;
+                await sleep(600);
+
+                if (arr[j] > arr[j + 1]) {
+                    status
